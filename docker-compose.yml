@@ -1,0 +1,37 @@
+networks:
+  sync-net:
+    driver: bridge
+
+services:
+  server:
+    build: .
+    container_name: sync_server
+    networks:
+      - sync-net
+    volumes:
+      - .:/app
+    ports:
+      - "54321:54321"
+    command: python -u server.py 54321
+
+  client1:
+    build: .
+    container_name: sync_client1
+    networks:
+      - sync-net
+    volumes:
+      - .:/app
+    depends_on:
+      - server
+    command: python -u client.py server 54321 client1_dir
+
+  client2:
+    build: .
+    container_name: sync_client2
+    networks:
+      - sync-net
+    volumes:
+      - .:/app
+    depends_on:
+      - server
+    command: python -u client.py server 54321 client2_dir
